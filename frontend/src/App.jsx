@@ -19,7 +19,139 @@ const SECTION_LABELS = [
   ['debate', 'Debate it'],
 ];
 
+function QuizQuestion({ item, index }) {
+  const [picked, setPicked] = useState(null);
+  return (
+    <div className="quiz-q">
+      <p className="quiz-question">
+        {index + 1}. {item.question}
+      </p>
+      <div className="quiz-options">
+        {item.options.map((option, i) => {
+          let cls = 'quiz-option';
+          if (picked !== null && i === item.answer) cls += ' correct';
+          else if (picked === i) cls += ' wrong';
+          return (
+            <button key={option} type="button" className={cls} onClick={() => setPicked(i)}>
+              {option}
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <p className="quiz-explanation">
+          {picked === item.answer ? 'Correct. ' : 'Not quite. '}
+          {item.explanation}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ChapterDetail({ chapter }) {
+  return (
+    <div className="chapter">
+      <p className="chapter-meta">Full chapter · {chapter.readingTime}</p>
+      {chapter.intro.map((para) => (
+        <p key={para.slice(0, 40)} className="chapter-para">{para}</p>
+      ))}
+
+      <h4 className="chapter-h">Big questions</h4>
+      <ul className="chapter-list">
+        {chapter.bigQuestions.map((q) => (
+          <li key={q}>{q}</li>
+        ))}
+      </ul>
+
+      {chapter.acts.map((act) => (
+        <div key={act.title}>
+          <h4 className="chapter-h">{act.title}</h4>
+          {act.body.map((para) => (
+            <p key={para.slice(0, 40)} className="chapter-para">{para}</p>
+          ))}
+        </div>
+      ))}
+
+      <h4 className="chapter-h">Timeline</h4>
+      <ol className="chapter-timeline">
+        {chapter.timeline.map((event) => (
+          <li key={event.title}>
+            <span className="when">{event.when}</span>
+            <strong>{event.title}</strong>
+            <span className="what">{event.detail}</span>
+          </li>
+        ))}
+      </ol>
+
+      {chapter.cosmicCalendar && (
+        <>
+          <h4 className="chapter-h">The cosmic calendar — 13.8 billion years as one year</h4>
+          <ul className="chapter-list">
+            {chapter.cosmicCalendar.map((row) => (
+              <li key={row.event}>
+                <strong>{row.date}</strong> — {row.event}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h4 className="chapter-h">How do we know?</h4>
+      {chapter.howWeKnow.map((item) => (
+        <p key={item.title} className="chapter-para">
+          <strong>{item.title}.</strong> {item.detail}
+        </p>
+      ))}
+
+      <h4 className="chapter-h">People who figured it out</h4>
+      <ul className="chapter-list">
+        {chapter.keyPeople.map((person) => (
+          <li key={person.name}>
+            <strong>{person.name}</strong> — {person.role}
+          </li>
+        ))}
+      </ul>
+
+      <h4 className="chapter-h">Words to know</h4>
+      <ul className="chapter-list">
+        {chapter.vocabulary.map((word) => (
+          <li key={word.term}>
+            <strong>{word.term}</strong> — {word.meaning}
+          </li>
+        ))}
+      </ul>
+
+      <h4 className="chapter-h">Myth vs fact</h4>
+      {chapter.myths.map((item) => (
+        <p key={item.myth} className="chapter-para">
+          <strong>Myth:</strong> {item.myth} <strong>Fact:</strong> {item.fact}
+        </p>
+      ))}
+
+      <h4 className="chapter-h">Check yourself</h4>
+      {chapter.quiz.map((item, i) => (
+        <QuizQuestion key={item.question} item={item} index={i} />
+      ))}
+
+      <h4 className="chapter-h">Try this</h4>
+      <p className="chapter-para">{chapter.tryThis}</p>
+
+      <h4 className="chapter-h">Debate it</h4>
+      <p className="chapter-para">{chapter.debate}</p>
+
+      <p className="chapter-sources">Sources: {chapter.sources.join(' · ')}</p>
+    </div>
+  );
+}
+
 function EraDetail({ era }) {
+  if (era.chapter) {
+    return (
+      <div className="era-detail">
+        <ChapterDetail chapter={era.chapter} />
+      </div>
+    );
+  }
   return (
     <div className="era-detail">
       <div className="detail-grid">
@@ -126,7 +258,7 @@ export default function App() {
               {eras.map((era, i) => (
                 <article
                   key={era.slug}
-                  className={`era-card ${i % 2 ? 'right' : 'left'}`}
+                  className={`era-card ${i % 2 ? 'right' : 'left'}${openEra === era.slug ? ' expanded' : ''}`}
                   style={{ '--accent': era.color }}
                 >
                   <div className="era-node">
@@ -157,7 +289,7 @@ export default function App() {
                         aria-expanded={openEra === era.slug}
                         onClick={() => setOpenEra(openEra === era.slug ? null : era.slug)}
                       >
-                        {openEra === era.slug ? 'Close chapter' : 'Explore this era'}
+                        {openEra === era.slug ? 'Close chapter' : era.chapter ? 'Read the full chapter' : 'Explore this era'}
                       </button>
                       {openEra === era.slug && <EraDetail era={era} />}
                     </div>

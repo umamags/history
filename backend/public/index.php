@@ -56,16 +56,16 @@ switch (true) {
 
     case $path === '/api/journey':
         respond([
-            'eras' => $store->all('eras'),
+            'eras' => $store->eras(),
             'civilizations' => $store->all('civilizations'),
             'trails' => $store->all('trails'),
         ]);
 
     case $path === '/api/eras':
-        respond($store->all('eras'));
+        respond($store->eras());
 
     case (bool) preg_match('#^/api/eras/([a-z0-9-]+)$#', $path, $m):
-        $era = $store->findBySlug('eras', $m[1]);
+        $era = $store->eraBySlug($m[1]);
         $era === null ? fail('Era not found') : respond($era);
 
     case $path === '/api/civilizations':
@@ -90,7 +90,7 @@ switch (true) {
         $matches = static fn (array $item): bool =>
             str_contains(strtolower((string) json_encode($item)), $q);
         respond([
-            'eras' => array_values(array_filter($store->all('eras'), $matches)),
+            'eras' => array_values(array_filter($store->eras(), $matches)),
             'civilizations' => array_values(array_filter($store->all('civilizations'), $matches)),
             'trails' => array_values(array_filter($store->all('trails'), $matches)),
         ]);
