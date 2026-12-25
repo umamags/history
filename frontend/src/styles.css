@@ -135,6 +135,11 @@ button { font: inherit; cursor: pointer; }
 .trail-steps li:not(:last-child)::after { content: " →"; color: var(--accent); }
 
 footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; color: var(--muted); }
+.footer-content { max-width: 1100px; margin: 0 auto; display: grid; gap: 0.9rem; }
+.footer-content p { margin: 0; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); text-decoration: underline; }
 
 @media (max-width: 760px) {
   .timeline::before { left: 27px; }

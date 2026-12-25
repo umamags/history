@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJourney } from './api.js';
+import Footer from './components/Footer.jsx';
 import Icon from './components/Icon.jsx';
 
 // Image paths from the API and the markup start with "/" (e.g. /images/x.jpg), which
@@ -229,9 +230,7 @@ export default function App() {
         </main>
       )}
 
-      <footer>
-        <p>The Human Journey — history for teenagers. Images via Wikimedia Commons; see image credits in the project.</p>
-      </footer>
+      <Footer />
     </div>
   );
 }
