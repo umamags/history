@@ -29,6 +29,10 @@ function fail(string $message, int $status = 404): never
 
 $store = new DataStore();
 $path = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+// Deployed under a subfolder (/history/backend/public/api/...): route from the /api part on.
+if (($apiAt = strpos($path, '/api')) !== false) {
+    $path = substr($path, $apiAt);
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     fail('Method not allowed', 405);
