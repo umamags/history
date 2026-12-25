@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchJourney } from './api.js';
 import Icon from './components/Icon.jsx';
 
+// Image paths from the API and the markup start with "/" (e.g. /images/x.jpg), which
+// points at the domain root. Prefix Vite's base so they resolve under /history/ in production.
+const assetUrl = (path) =>
+  path && path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+
 const SECTION_LABELS = [
   ['story', 'The story'],
   ['dailyLife', 'How people lived'],
@@ -91,7 +96,7 @@ export default function App() {
       </header>
 
       <section className="hero" id="top">
-        <img src="/images/hero-earth.jpg" alt="Earth seen from space" />
+        <img src={assetUrl('/images/hero-earth.jpg')} alt="Earth seen from space" />
         <div className="hero-overlay">
           <p className="eyebrow">13.8 billion years · 12 eras · one story: yours</p>
           <h1>How did we get here?</h1>
@@ -127,7 +132,7 @@ export default function App() {
                     <Icon name={era.icon} size={26} />
                   </div>
                   <div className="era-body">
-                    <img src={era.image} alt={era.imageAlt} loading="lazy" />
+                    <img src={assetUrl(era.image)} alt={era.imageAlt} loading="lazy" />
                     <div className="era-text">
                       <p className="era-period">
                         Era {era.order} · {era.period}
@@ -184,7 +189,7 @@ export default function App() {
               {civs.map((c) => (
                 <article key={c.name} className="civ-card">
                   {c.image ? (
-                    <img src={c.image} alt={c.name} loading="lazy" />
+                    <img src={assetUrl(c.image)} alt={c.name} loading="lazy" />
                   ) : (
                     <div className="civ-icon">
                       <Icon name={c.icon} size={40} />
